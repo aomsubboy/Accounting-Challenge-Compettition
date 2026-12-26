@@ -14,6 +14,7 @@ import {
   Hourglass,
   Trophy,
   Clock3,
+  ListChecks,
   ListRestart,
   ChartNoAxesColumn,
   RotateCcw,
@@ -131,34 +132,60 @@ export function Prompt({ q }: { q: Question }) {
     </div>
   )
 }
-function Choices({ q, answer, result }: { q: Question; answer?: (v: number) => void; result?: Result }) {
+function ChoiceLabel({ q, index, selected }: { q: Question; index: number; selected?: boolean }) {
   return (
-    <div className="choices">
-      {q.options.map((o, i) => {
-        const key = i + 1
-        const showAnswer = result && key === q.answer
-        const selected = result?.choice === key
-        return (
-          <button
-            key={i}
-            disabled={!!result}
-            className={'choice ' + (showAnswer ? 'right' : selected ? 'wrong' : '')}
-            onClick={() => answer?.(key)}
-          >
-            <kbd>{key}</kbd>
-            <span>
-              {o}
-              {q.id === 33 && key === 4 && <small>สำหรับการซ้อม สมมติว่า “ทั้ง (ก) (ข) และ (ค)”</small>}
-            </span>
-            {showAnswer ? (
-              <CircleCheck aria-label="เฉลย" />
-            ) : selected ? (
-              <CircleX aria-label="คำตอบที่เลือก" />
-            ) : null}
-          </button>
-        )
-      })}
-    </div>
+    <>
+      <kbd>{index + 1}</kbd>
+      <span className="choice-text">
+        {selected && <strong>คุณเลือก </strong>}
+        {q.options[index]}
+        {q.id === 33 && index === 3 && <small>สำหรับการซ้อม สมมติว่า “ทั้ง (ก) (ข) และ (ค)”</small>}
+      </span>
+    </>
+  )
+}
+function ChoiceReview({ q, result }: { q: Question; result: Result }) {
+  return (
+    <section className="choice-review panel">
+      <h2>
+        <ListChecks size={21} />
+        ดูเหตุผลของแต่ละตัวเลือก
+      </h2>
+      <details className="recall">
+        <summary>
+          <BookOpen size={18} />
+          ดูโจทย์ข้อ {q.id}
+          <ChevronDown size={17} />
+        </summary>
+        <Prompt q={q} />
+      </details>
+      <div className="choices">
+        {q.options.map((_, i) => {
+          const correct = i + 1 === q.answer
+          const selected = i + 1 === result.choice
+          const Icon = correct ? CircleCheck : CircleX
+          const verdict = correct ? 'ตรงกับเฉลย' : 'ไม่ตรงกับเฉลย'
+          return (
+            <details
+              key={i}
+              className={'choice ' + (correct ? 'right' : selected ? 'wrong' : '')}
+              onToggle={({ currentTarget }) => {
+                if (currentTarget.open) currentTarget.querySelector('p')?.scrollIntoView({ block: 'nearest' })
+              }}
+            >
+              <summary>
+                <ChoiceLabel q={q} index={i} selected={selected} />
+                <Icon size={20} aria-label={verdict} />
+                <ChevronDown size={18} />
+              </summary>
+              <p>
+                <b>{verdict}</b> {correct ? q.principle : q.feedback[i]}
+              </p>
+            </details>
+          )
+        })}
+      </div>
+    </section>
   )
 }
 export function Active({ set, q, answer }: { set: number; q: Question; answer: (v: number) => void }) {
@@ -177,7 +204,13 @@ export function Active({ set, q, answer }: { set: number; q: Question; answer: (
             สมมติฐานสำหรับการให้คะแนนข้อนี้ ให้คำนวณจากค่าเช่ารวมโดยยังไม่แยกเงินกู้ส่วนเพิ่ม แล้วเทียบกับวิธีตามมาตรฐานในเฉลย
           </div>
         )}
-        <Choices q={q} answer={answer} />
+        <div className="choices">
+          {q.options.map((_, i) => (
+            <button className="choice" key={i} onClick={() => answer(i + 1)}>
+              <ChoiceLabel q={q} index={i} />
+            </button>
+          ))}
+        </div>
       </div>
       <Tools />
     </main>
@@ -208,15 +241,6 @@ export function Coaching({ result, next, last }: { result: Result; next?: () => 
           </button>
         )}
       </div>
-      <details className="recall panel">
-        <summary>
-          <BookOpen size={18} />
-          ดูโจทย์และตัวเลือกข้อ {q.id}
-          <ChevronDown size={19} />
-        </summary>
-        <Prompt q={q} />
-        <Choices q={q} result={result} />
-      </details>
       {!good && (
         <section className="lesson panel miss">
           <h2>
@@ -263,6 +287,7 @@ export function Coaching({ result, next, last }: { result: Result; next?: () => 
             <Steps steps={q.steps} />
           ))}
       </section>
+      <ChoiceReview q={q} result={result} />
       <section className="references">
         <h2>
           <BookOpen size={19} />

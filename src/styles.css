@@ -104,8 +104,6 @@ button:active:not(:disabled) {
 }
 button:disabled {
   cursor: default;
-}
-button:disabled:not(.choice) {
   opacity: 0.52;
 }
 svg {
@@ -979,7 +977,7 @@ th + th {
   display: grid;
   gap: 13px;
 }
-.choice,
+button.choice,
 .respond {
   display: flex;
   justify-content: start;
@@ -1008,16 +1006,12 @@ th + th {
     background 0.22s,
     color 0.22s;
 }
-.choice svg {
-  margin-left: auto;
-  align-self: center;
-}
 .choice small {
   display: block;
   font-size: 0.86em;
   color: #805506;
 }
-.choice:active:not(:disabled) {
+button.choice:active:not(:disabled) {
   transform: scale(0.985);
   box-shadow: inset 0 3px 8px #19305b15;
 }
@@ -1074,18 +1068,14 @@ th + th {
 .result-banner button {
   margin-left: auto;
 }
-.recall,
+.choice-review,
 .lesson,
 .references {
+  padding: 20px 26px;
   border-radius: 14px;
   overflow: hidden;
 }
-.recall {
-  padding: 0 25px;
-}
-.recall[open] {
-  padding-bottom: 24px;
-}
+.choice-review h2,
 .recall summary,
 .steps summary,
 .lesson h2,
@@ -1097,21 +1087,6 @@ th + th {
   align-items: center;
   gap: 10px;
 }
-.recall summary {
-  color: #4c6182;
-  font-weight: 500;
-  min-height: 54px;
-}
-.recall summary svg:last-child {
-  margin-left: auto;
-}
-.recall[open] summary {
-  border-bottom: 1px solid var(--line);
-}
-.lesson,
-.references {
-  padding: 20px 26px;
-}
 .lesson {
   border-left: 5px solid #83d9bb;
   --accent: #087751;
@@ -1120,10 +1095,11 @@ th + th {
   border-left-color: #ff9fa7;
   --accent: #bd3345;
 }
+.choice-review h2,
 .lesson h2,
 .references h2 {
   font-size: 19px;
-  color: var(--accent);
+  color: var(--accent, var(--navy));
 }
 .respond {
   gap: 12px;
@@ -1161,6 +1137,75 @@ th + th {
   margin-top: 15px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
+}
+.choice-review h2 {
+  float: left;
+  min-height: 36px;
+}
+.recall summary {
+  width: fit-content;
+  min-height: 36px;
+  margin-left: auto;
+  color: #4c6182;
+  font-weight: 500;
+}
+.recall .prompt {
+  clear: both;
+  padding: 14px 0 0;
+}
+.choice-review .choices {
+  clear: both;
+  margin-top: 14px;
+  gap: 10px;
+}
+details.choice {
+  --verdict: #b52236;
+  padding: 0;
+  font-size: calc(var(--body-size) - 1px);
+}
+details.choice.right {
+  --verdict: #047450;
+}
+.choice summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: inherit;
+  scroll-margin-top: calc(var(--nav-h) + 10px);
+}
+.choice summary .choice-text {
+  flex: 1;
+  white-space: pre-line;
+}
+.recall:not([open]) + .choices .choice:not([open]) .choice-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.choice-text strong {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.84em;
+  font-weight: 600;
+}
+.choice svg:first-of-type,
+.choice p b {
+  color: var(--verdict);
+}
+.choice p {
+  margin: 0 16px;
+  padding: 12px 0;
+  scroll-margin-block: calc(var(--nav-h) + 10px) 18px;
+  border-top: 1px solid #1023471c;
+  color: #374867;
+}
+.choice p b {
+  margin-right: 10px;
 }
 .note {
   display: flex;
@@ -1480,12 +1525,14 @@ th + th {
     transform: translateY(-3px);
     box-shadow: 0 9px 24px #10234714;
   }
-  .choice:hover:not(:disabled) {
+  button.choice:hover {
     background: #f8faff;
+  }
+  .choice:hover {
     border-color: #6983ac;
     box-shadow: 0 2px 8px #0f1e3d10;
   }
-  .choice:hover:not(:disabled) kbd {
+  button.choice:hover kbd {
     background: var(--navy);
     color: white;
     border-color: #0c1934;
@@ -1917,10 +1964,10 @@ th + th {
   .choices {
     gap: 10px;
   }
-  .choice {
+  button.choice,
+  .choice summary {
     gap: 10px;
     padding: 11px 10px;
-    line-height: 1.7;
   }
   .choice kbd {
     width: 28px;
@@ -1950,15 +1997,23 @@ th + th {
   .result-banner .primary {
     width: 100%;
   }
+  .choice-review,
   .lesson,
   .references {
     padding: 16px;
   }
+  .choice-review h2,
   .lesson h2 {
     font-size: 18px;
   }
-  .recall {
-    padding: 0 14px;
+  .choice-review h2 {
+    float: none;
+  }
+  .recall summary {
+    margin-left: 0;
+  }
+  .choice p {
+    margin: 0 10px;
   }
   .coach {
     gap: 13px;
